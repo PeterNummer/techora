@@ -1,0 +1,15 @@
+{
+  "name": "techora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Android-first technology help portal",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute techora-db --local --file=./schema.sql",
+    "db:init:remote": "wrangler d1 execute techora-db --remote --file=./schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^4.45.0"
+  }
+}
