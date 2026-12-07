@@ -19,46 +19,41 @@ Techora ist ein Android-first-Hilfeportal mit durchsuchbarer Wissensdatenbank, g
 - HTML, CSS und Vanilla JavaScript
 - Web Crypto PBKDF2-SHA-256 mit 100.000 Iterationen (Cloudflare-kompatibel)
 
-## Einrichtung ohne PowerShell
+## Veröffentlichung über Cloudflare (wie bei den anderen Projekten)
 
-Die Website kann über GitHub Actions veröffentlicht werden. Dafür ist keine lokale PowerShell und keine lokale Installation erforderlich.
+Techora wird direkt über die Git-Integration von Cloudflare veröffentlicht. Dafür sind keine GitHub-Actions-Secrets und keine lokale PowerShell nötig.
 
-### 1. D1-Datenbank in Cloudflare erstellen
+### Cloudflare Build-Einstellungen
 
-1. Öffne das [Cloudflare Dashboard](https://dash.cloudflare.com/).
-2. Wähle **Workers & Pages → D1 SQL Database**.
-3. Erstelle eine Datenbank mit dem Namen `techora-db`.
-4. Kopiere die angezeigte **Database ID**.
+In **Cloudflare → Workers & Pages → Create application → Connect to Git** das Repository `PeterNummer/techora` auswählen und folgende Einstellungen verwenden:
 
-### 2. GitHub Secrets hinterlegen
+- Production branch: `main`
+- Root directory: `/` (Repository-Wurzel)
+- Build command: leer lassen
+- Deploy command: `npx wrangler deploy --config wrangler.jsonc`
 
-Öffne im GitHub-Repository **Settings → Secrets and variables → Actions** und lege diese drei Repository-Secrets an:
+Danach veröffentlicht Cloudflare neue Commits auf `main` automatisch.
 
-- `CLOUDFLARE_API_TOKEN`: Cloudflare API-Token mit Berechtigungen zum Verwalten und Bereitstellen von Workers sowie zum Ausführen von D1-Abfragen.
-- `CLOUDFLARE_ACCOUNT_ID`: deine Cloudflare Account ID.
-- `TECHORA_D1_DATABASE_ID`: die Database ID aus Schritt 1.
+### D1-Datenbank
 
-Die Werte bleiben als GitHub Secrets geschützt und werden nicht in den Quellcode geschrieben.
+1. In Cloudflare unter **Workers & Pages → D1 SQL Database** eine eigene Datenbank namens `techora-db` erstellen.
+2. Die Database ID in `wrangler.jsonc` bei `d1_databases[0].database_id` eintragen. Der Platzhalter `REPLACE_WITH_YOUR_D1_DATABASE_ID` muss ersetzt werden.
+3. Das SQL aus `schema.sql` einmalig im SQL-Editor dieser D1-Datenbank ausführen.
+4. Sicherstellen, dass der Worker die D1-Bindung `DB` verwendet.
 
-### 3. Veröffentlichen
+### Ersten Administrator einrichten
 
-Nach dem Hinterlegen der drei Secrets startet die Veröffentlichung automatisch bei einem Push auf den Branch `main`. Du kannst sie auch unter **GitHub → Actions → Deploy Techora → Run workflow** manuell starten.
-
-Der Workflow setzt die D1-ID während des Deployments ein, aktualisiert das Datenbankschema und veröffentlicht anschließend die Website.
-
-### 4. Ersten Administrator einrichten
-
-1. Öffne in Cloudflare **Workers & Pages → techora → Settings → Variables and Secrets**.
-2. Lege das Secret `ADMIN_SETUP_KEY` mit einem langen, zufälligen privaten Wert an.
-3. Öffne deine veröffentlichte Techora-Website und gehe zu **Mein Konto → Registrieren**.
+1. Öffne beim Worker **Settings → Variables and Secrets**.
+2. Lege das Secret `ADMIN_SETUP_KEY` mit einem langen, privaten Wert an.
+3. Öffne Techora und gehe zu **Mein Konto → Registrieren**.
 4. Trage Benutzername, E-Mail, Passwort und den privaten Administrator-Schlüssel ein.
-5. Nach erfolgreicher Erstellung kannst du das Secret `ADMIN_SETUP_KEY` in Cloudflare wieder entfernen.
+5. Nach erfolgreicher Erstellung das Secret `ADMIN_SETUP_KEY` wieder entfernen.
 
 Gib den Administrator-Schlüssel niemals weiter. Normale Registrierungen ohne diesen Schlüssel erhalten nur die Mitgliedsrolle.
 
 ## Lokale Entwicklung (optional)
 
-Wenn du später lokal entwickeln möchtest, kannst du Node.js installieren und `npm install`, `npm run db:init` und `npm run dev` verwenden. Das ist für den normalen GitHub-Actions-Deploy nicht notwendig.
+Wenn du später lokal entwickeln möchtest, kannst du Node.js installieren und `npm install`, `npm run db:init` und `npm run dev` verwenden. Für die Veröffentlichung über Cloudflare ist das nicht notwendig.
 
 ## Sicherheitshinweis
 
