@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf2ff">
+  <meta name="description" content="Techora hilft dir bei Android-Problemen – mit verständlichen Anleitungen und einem interaktiven Problemlösungsassistenten.">
+  <title>Techora – Technik verstehen. Probleme lösen.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/" data-page="home" aria-label="Techora Startseite">
+        <span class="brand-mark">✦</span><span>TECHORA</span>
+      </a>
+      <div class="sidebar-label">ENTDECKEN</div>
+      <nav class="side-nav" aria-label="Hauptnavigation">
+        <button class="nav-link active" data-page="home"><span class="nav-icon">⌂</span>Startseite</button>
+        <button class="nav-link" data-page="articles"><span class="nav-icon">▤</span>Anleitungen</button>
+        <button class="nav-link" data-page="assistant"><span class="nav-icon">✧</span>Problemlöser</button>
+        <button class="nav-link" data-page="submit"><span class="nav-icon">＋</span>Anleitung einreichen</button>
+      </nav>
+      <div class="sidebar-label category-label">ANDROID-KATEGORIEN</div>
+      <nav class="side-nav category-nav" aria-label="Android-Kategorien">
+        <button class="nav-link" data-category="WLAN & Internet"><span class="category-dot blue"></span>WLAN & Internet</button>
+        <button class="nav-link" data-category="Bluetooth"><span class="category-dot purple"></span>Bluetooth</button>
+        <button class="nav-link" data-category="Akku & Energie"><span class="category-dot green"></span>Akku & Energie</button>
+        <button class="nav-link" data-category="Leistung"><span class="category-dot orange"></span>Leistung</button>
+        <button class="nav-link" data-category="Sicherheit"><span class="category-dot pink"></span>Sicherheit</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-note"><span class="note-icon">ⓘ</span><div><strong>Windows kommt später</strong><small>Techora wird erweitert.</small></div></div>
+        <button class="nav-link account-link" data-page="account"><span class="nav-icon">◉</span>Mein Konto</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Menü öffnen">☰</button>
+        <div class="breadcrumb"><span>Techora</span><span class="crumb-sep">/</span><strong id="breadcrumbCurrent">Startseite</strong></div>
+        <div class="top-actions">
+          <span class="platform-pill"><span class="status-dot"></span> Android-Hilfe</span>
+          <button class="icon-button theme-button" id="themeToggle" aria-label="Darstellung ändern" title="Darstellung ändern">◐</button>
+          <button class="avatar-button" id="accountButton" aria-label="Mein Konto">J</button>
+        </div>
+      </header>
+      <div id="view" class="view-container" aria-live="polite">
+        <div class="loading-state"><span class="loader"></span>Techora wird geladen …</div>
+      </div>
+      <footer class="footer"><span>© <span id="year"></span> Techora</span><span>Technik verstehen. Probleme lösen.</span><a href="mailto:kontakt@techora.de">Kontakt</a></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
