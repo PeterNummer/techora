@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "techora-db",
-      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+      "database_id": "274acd3c-9ae7-4155-ace8-56c40dcfa88c"
     }
   ]
 }
