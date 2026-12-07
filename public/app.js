@@ -15,7 +15,7 @@ function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
 function markdownLite(value = "") {
-  const safe = escapeHtml(value);
+  const safe = escapeHtml(value.replace(/\\\\n/g, "\n"));
   return safe.split(/\n/).map(line => {
     if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`;
     if (line.startsWith("- ") || line.startsWith("* ")) return `<li>${line.slice(2)}</li>`;
