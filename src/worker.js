@@ -221,6 +221,48 @@ async function api(request, env) {
       return json({ ok: true, message: "Vielen Dank! Deine Anleitung wurde zur Prüfung eingereicht." }, 201);
     }
 
+    if (path === "/api/contact" && method === "POST") {
+      const body = await readBody(request);
+      // Unsichtbares Feld als einfacher Spam-Schutz.
+      if (String(body.website || "").trim()) return json({ ok: true, message: "Vielen Dank für deine Nachricht." }, 201);
+      const subject = String(body.subject || "").trim();
+      const message = String(body.message || "").trim();
+      const senderName = String(body.name || "").trim().slice(0, 80);
+      const senderEmail = String(body.email || "").trim().toLowerCase().slice(0, 190);
+      const user = await currentUser(request, env);
+      const email = senderEmail || user?.email || "";
+      const name = senderName || user?.username || "";
+      if (subject.length < 3 || subject.length > 120) return json({ error: "Der Betreff muss 3 bis 120 Zeichen lang sein." }, 400);
+      if (message.length < 10 || message.length > 10000) return json({ error: "Die Nachricht muss 10 bis 10.000 Zeichen lang sein." }, 400);
+      if (senderEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(senderEmail)) return json({ error: "Bitte gib eine gültige E-Mail-Adresse ein." }, 400);
+      await env.DB.prepare(
+        "INSERT INTO contact_messages (user_id,sender_name,sender_email,subject,message) VALUES (?,?,?,?,?)"
+      ).bind(user?.id || null, name || null, email || null, subject, message).run();
+      return json({ ok: true, message: "Vielen Dank! Deine Nachricht wurde an Techora übermittelt." }, 201);
+    }
+
+    if (path === "/api/admin/contact-messages" && method === "GET") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Keine Berechtigung." }, 403);
+      const rows = await env.DB.prepare("SELECT * FROM contact_messages ORDER BY CASE status WHEN 'open' THEN 0 ELSE 1 END, created_at DESC LIMIT 200").all();
+      return json({ messages: rows.results || [] });
+    }
+
+    const contactReviewMatch = path.match(/^\\/api\\/admin\\/contact-messages\\/(\\d+)$/);
+    if (contactReviewMatch && method === "POST") {
+      const admin = await requireAdmin(request, env);
+      if (!admin) return json({ error: "Keine Berechtigung." }, 403);
+      const id = Number(contactReviewMatch[1]);
+      const body = await readBody(request);
+      const status = String(body.status || "");
+      if (!["open", "closed"].includes(status)) return json({ error: "Ungültiger Nachrichtenstatus." }, 400);
+      const result = await env.DB.prepare(
+        "UPDATE contact_messages SET status=?, closed_at=CASE WHEN ?='closed' THEN CURRENT_TIMESTAMP ELSE NULL END WHERE id=?"
+      ).bind(status, status, id).run();
+      if (!result.meta?.changes) return json({ error: "Nachricht nicht gefunden." }, 404);
+      return json({ ok: true, message: status === "closed" ? "Nachricht als erledigt markiert." : "Nachricht wieder geöffnet." });
+    }
+
     if (path === "/api/admin/submissions" && method === "GET") {
       const admin = await requireAdmin(request, env);
       if (!admin) return json({ error: "Keine Berechtigung." }, 403);
