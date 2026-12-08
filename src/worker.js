@@ -130,8 +130,8 @@ async function api(request, env) {
     if (path === "/api/articles" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
       const category = (url.searchParams.get("category") || "").trim().slice(0, 60);
-      const platform = (url.searchParams.get("platform") || "android").trim().slice(0, 20);
-      if (!["android", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
+      const platform = (url.searchParams.get("platform") || "smartphone").trim().slice(0, 20);
+      if (!["smartphone", "android", "general", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
       let sql = "SELECT id,platform,title,slug,summary,category,content,created_at FROM articles WHERE status='published' AND platform=?";
       const args = [platform];
       if (category && category !== "Alle") { sql += " AND category=?"; args.push(category); }
@@ -149,7 +149,7 @@ async function api(request, env) {
 
     if (path === "/api/assistant/flows" && method === "GET") {
       const platform = (url.searchParams.get("platform") || "android").trim().slice(0, 20);
-      if (!["android", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
+      if (!["smartphone", "android", "general", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
       const rows = await env.DB.prepare("SELECT slug,title,description FROM assistant_flows WHERE platform=? ORDER BY title").bind(platform).all();
       return json({ flows: rows.results || [] });
     }
@@ -157,7 +157,7 @@ async function api(request, env) {
     if (path.startsWith("/api/assistant/flows/") && method === "GET") {
       const slug = decodeURIComponent(path.slice("/api/assistant/flows/".length));
       const platform = (url.searchParams.get("platform") || "android").trim().slice(0, 20);
-      if (!["android", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
+      if (!["smartphone", "android", "general", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
       const flow = await env.DB.prepare("SELECT slug,title,description,flow_json FROM assistant_flows WHERE slug=? AND platform=?").bind(slug, platform).first();
       if (!flow) return json({ error: "Assistent nicht gefunden." }, 404);
       let data;
@@ -168,7 +168,7 @@ async function api(request, env) {
     if (path === "/api/submissions" && method === "POST") {
       const body = await readBody(request);
       const platform = String(body.platform || "android").trim();
-      if (!["android", "windows"].includes(platform)) return json({ error: "Bitte wähle ein unterstütztes Betriebssystem." }, 400);
+      if (!["smartphone", "android", "general", "windows"].includes(platform)) return json({ error: "Bitte wähle ein unterstütztes Betriebssystem." }, 400);
       const title = String(body.title || "").trim();
       const summary = String(body.summary || "").trim();
       const category = String(body.category || "").trim();
