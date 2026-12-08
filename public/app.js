@@ -15,7 +15,7 @@ const categories = [
   { name: "Sicherheit", icon: "⬡", desc: "Datenschutz und Geräteschutz" },
   { name: "Apps & Handy", icon: "▦", desc: "Apps, Einstellungen und Funktionen" }
 ];
-const pageNames = { home: "Startseite", articles: "Anleitungen", assistant: "Problemlöser", submit: "Anleitung einreichen", account: "Mein Konto", admin: "Administration" };
+const pageNames = { home: "Startseite", articles: "Anleitungen", assistant: "Problemlöser", submit: "Anleitung einreichen", contact: "Kontakt", account: "Mein Konto", admin: "Administration" };
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -254,6 +254,43 @@ function renderSubmit() {
     finally { button.disabled = false; button.textContent = "Zur Prüfung einreichen"; }
   });
 }
+function renderContact() {
+  view.innerHTML = `<h1 class="page-title">Kontakt</h1><p class="page-subtitle">Du hast eine Frage, einen Fehler entdeckt oder möchtest einen Vorschlag machen? Schreib uns eine Nachricht.</p>
+    <form class="form-card" id="contactForm" style="max-width:760px">
+      <div class="notice">Deine Nachricht wird vertraulich in der Techora-Datenbank gespeichert und ist nur für die Administration sichtbar. Bitte sende keine Passwörter oder vertraulichen Daten.</div>
+      <div class="form-grid">
+        <div class="form-field"><label for="contactName">Name (optional)</label><input class="field" id="contactName" maxlength="80" value="${escapeHtml(state.user?.username || "")}" placeholder="Dein Name"></div>
+        <div class="form-field"><label for="contactEmail">E-Mail-Adresse (optional)</label><input class="field" id="contactEmail" type="email" maxlength="190" value="${escapeHtml(state.user?.email || "")}" placeholder="name@beispiel.de"><small>Nur ausfüllen, wenn du eine Antwort erhalten möchtest.</small></div>
+      </div>
+      <div class="form-field"><label for="contactSubject">Betreff</label><input class="field" id="contactSubject" required minlength="3" maxlength="120" placeholder="Worum geht es?"></div>
+      <div class="form-field"><label for="contactMessage">Nachricht</label><textarea class="textarea-field" id="contactMessage" required minlength="10" maxlength="10000" placeholder="Beschreibe dein Anliegen möglichst genau …"></textarea><small>Mindestens 10 Zeichen, maximal 10.000 Zeichen.</small></div>
+      <div class="form-field" aria-hidden="true" style="position:absolute;left:-10000px"><label for="contactWebsite">Website</label><input class="field" id="contactWebsite" tabindex="-1" autocomplete="off"></div>
+      <div class="form-actions"><button class="primary-button" type="submit">Nachricht senden</button></div>
+      <div id="contactResult"></div>
+    </form>`;
+  $("#contactForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = event.submitter;
+    button.disabled = true;
+    button.textContent = "Wird gesendet …";
+    try {
+      const result = await api("/api/contact", { method: "POST", body: JSON.stringify({
+        name: $("#contactName").value,
+        email: $("#contactEmail").value,
+        subject: $("#contactSubject").value,
+        message: $("#contactMessage").value,
+        website: $("#contactWebsite").value
+      }) });
+      $("#contactResult").innerHTML = `<div class="notice success">${escapeHtml(result.message)}</div>`;
+      $("#contactForm").reset();
+    } catch (error) {
+      $("#contactResult").innerHTML = `<div class="notice error">${escapeHtml(error.message)}</div>`;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Nachricht senden";
+    }
+  });
+}
 function renderAccount() {
   if (state.user) {
     view.innerHTML = `<h1 class="page-title">Mein Konto</h1><p class="page-subtitle">Verwalte deine Techora-Sitzung.</p><section class="form-card"><span class="article-tag">${state.user.role === "admin" ? "ADMINISTRATOR" : "MITGLIED"}</span><h2 style="margin:15px 0 5px">${escapeHtml(state.user.username)}</h2><p class="muted">${escapeHtml(state.user.email)}</p><div class="form-actions"><button class="primary-button" id="logoutButton">Abmelden</button>${state.user.role === "admin" ? '<button class="secondary-button" data-page="admin">Administration öffnen</button>' : ""}</div></section>${state.user.role !== "admin" ? `<section class="form-card" style="max-width:560px;margin-top:18px"><h2>Administrator aktivieren</h2><p class="muted">Wenn du den privaten Einrichtungsschlüssel besitzt, kannst du dieses bestehende Konto zum Administrator hochstufen.</p><form id="activateAdminForm"><div class="form-field"><label for="activateAdminKey">Administrator-Schlüssel</label><input class="field" id="activateAdminKey" type="password" autocomplete="off" required></div><button class="primary-button" type="submit">Admin-Rechte aktivieren</button><div id="activateAdminMessage"></div></form></section>` : ""}`;
@@ -329,14 +366,30 @@ function renderAccount() {
 }
 async function renderAdmin() {
   if (!state.user || state.user.role !== "admin") { view.innerHTML = '<div class="notice error">Du benötigst Administratorrechte, um diesen Bereich zu öffnen.</div>'; return; }
-  view.innerHTML = `<h1 class="page-title">Administration</h1><p class="page-subtitle">Prüfe eingereichte Anleitungen, bevor sie in der Wissensdatenbank erscheinen.</p><section class="content-card"><div class="section-head" style="margin-top:0"><div><h2>Offene Einreichungen</h2><p>Beiträge werden erst nach deiner Freigabe veröffentlicht.</p></div><button class="secondary-button" id="reloadAdmin">Aktualisieren</button></div><div id="pendingList"><div class="loading-state"><span class="loader"></span>Einreichungen werden geladen …</div></div></section>`;
+  view.innerHTML = `<h1 class="page-title">Administration</h1><p class="page-subtitle">Verwalte eingereichte Anleitungen und Nachrichten von Besuchern.</p>
+    <section class="content-card"><div class="section-head" style="margin-top:0"><div><h2>Offene Einreichungen</h2><p>Beiträge werden erst nach deiner Freigabe veröffentlicht.</p></div><button class="secondary-button" id="reloadAdmin">Aktualisieren</button></div><div id="pendingList"><div class="loading-state"><span class="loader"></span>Einreichungen werden geladen …</div></div></section>
+    <section class="content-card" style="margin-top:18px"><div class="section-head" style="margin-top:0"><div><h2>Kontakt-Nachrichten</h2><p>Nachrichten aus dem Kontaktformular. Offene Nachrichten stehen zuerst.</p></div><button class="secondary-button" id="reloadContacts">Aktualisieren</button></div><div id="contactMessagesList"><div class="loading-state"><span class="loader"></span>Nachrichten werden geladen …</div></div></section>`;
   const load = async () => {
     try {
       const { submissions } = await api("/api/admin/submissions");
       $("#pendingList").innerHTML = submissions.length ? submissions.map(item => `<article class="admin-item"><span class="article-tag">${escapeHtml(item.category)} · ${escapeHtml(item.platform)}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.summary)}</p><p>${escapeHtml(item.content.slice(0,650))}${item.content.length > 650 ? " …" : ""}</p><small class="muted">Eingereicht: ${escapeHtml(item.created_at)} · ${item.user_id ? "Mitglied" : "Gast: " + escapeHtml(item.guest_name || "")}</small><div class="admin-actions"><button class="primary-button" data-review="approve" data-id="${item.id}">Veröffentlichen</button><button class="danger-button" data-review="reject" data-id="${item.id}">Ablehnen</button></div></article>`).join("") : '<div class="empty-state">Keine offenen Einreichungen. Alles erledigt!</div>';
     } catch (error) { $("#pendingList").innerHTML = `<div class="notice error">${escapeHtml(error.message)}</div>`; }
   };
-  $("#reloadAdmin").addEventListener("click", load); await load();
+  const loadContacts = async () => {
+    try {
+      const { messages } = await api("/api/admin/contact-messages");
+      $("#contactMessagesList").innerHTML = messages.length ? messages.map(item => `<article class="admin-item">
+        <span class="article-tag">${item.status === "open" ? "OFFEN" : "ERLEDIGT"}</span>
+        <h3>${escapeHtml(item.subject)}</h3>
+        <p style="white-space:pre-wrap">${escapeHtml(item.message)}</p>
+        <small class="muted">Eingegangen: ${escapeHtml(item.created_at)} · ${escapeHtml(item.sender_name || "Ohne Namen")}${item.sender_email ? " · " + escapeHtml(item.sender_email) : " · Keine Antwortadresse angegeben"}</small>
+        <div class="admin-actions">${item.sender_email ? `<a class="secondary-button" href="mailto:${encodeURIComponent(item.sender_email)}">Antworten</a>` : ""}<button class="${item.status === "open" ? "primary-button" : "secondary-button"}" data-contact-status="${item.status === "open" ? "closed" : "open"}" data-contact-id="${item.id}">${item.status === "open" ? "Als erledigt markieren" : "Wieder öffnen"}</button></div>
+      </article>`).join("") : '<div class="empty-state">Noch keine Kontakt-Nachrichten vorhanden.</div>';
+    } catch (error) { $("#contactMessagesList").innerHTML = `<div class="notice error">${escapeHtml(error.message)}</div>`; }
+  };
+  $("#reloadAdmin").addEventListener("click", load);
+  $("#reloadContacts").addEventListener("click", loadContacts);
+  await Promise.all([load(), loadContacts()]);
 }
 async function loadUser() {
   try { const data = await api("/api/me"); state.user = data.user; } catch { state.user = null; }
@@ -348,6 +401,7 @@ async function render() {
   else if (state.page === "articles") await renderArticles();
   else if (state.page === "assistant") await renderAssistant();
   else if (state.page === "submit") renderSubmit();
+  else if (state.page === "contact") renderContact();
   else if (state.page === "account") renderAccount();
   else if (state.page === "admin") await renderAdmin();
 }
@@ -374,6 +428,15 @@ document.addEventListener("click", event => {
   if (flowButton) { startFlow(flowButton.dataset.flow); return; }
   const nextButton = event.target.closest("[data-next]");
   if (nextButton) { state.flowStep = nextButton.dataset.next; renderFlowStep(); return; }
+  const contactStatusButton = event.target.closest("[data-contact-status]");
+  if (contactStatusButton) {
+    const button = contactStatusButton;
+    button.disabled = true;
+    api("/api/admin/contact-messages/" + button.dataset.contactId, { method: "POST", body: JSON.stringify({ status: button.dataset.contactStatus }) })
+      .then(result => { toast(result.message); renderAdmin(); })
+      .catch(error => { toast(error.message); button.disabled = false; });
+    return;
+  }
   const reviewButton = event.target.closest("[data-review]");
   if (reviewButton) {
     const button = reviewButton; button.disabled = true;
