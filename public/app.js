@@ -149,14 +149,44 @@ function renderHome() {
 async function renderArticles() {
   const currentPlatform = platforms.find(item => item.id === state.platform);
   view.innerHTML = `<h1 class="page-title">${currentPlatform ? escapeHtml(currentPlatform.label) + " – Anleitungen" : "Alle Anleitungen"}</h1><p class="page-subtitle">${currentPlatform ? "Durchsuche passende Schritt-für-Schritt-Anleitungen für diesen Bereich." : "Durchsuche die gesamte Techora-Wissensdatenbank mit Anleitungen aus allen Bereichen."}</p>
-    <div class="toolbar"><input class="field" id="articleQuery" placeholder="Anleitungen durchsuchen …" value="${escapeHtml(state.query)}"><select class="select-field" id="articleCategory" style="max-width:230px"><option>Alle</option>${categories.map(c => `<option ${state.category === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select><button class="primary-button" id="articleSearch">Suchen</button></div>
-    <div class="article-grid" id="articleResults"><div class="loading-state"><span class="loader"></span>Suche läuft …</div></div>`;
+    <div class="toolbar"><input class="field" id="articleQuery" placeholder="Anleitungen durchsuchen …" value="${escapeHtml(state.query)}"><select class="select-field" id="articleCategory" style="max-width:230px"><option value="">Alle Kategorien</option>${categories.map(c => `<option value="${escapeHtml(c.name)}" ${state.category === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select><button class="primary-button" id="articleSearch">Suchen</button></div>
+    <div class="article-sections" id="articleResults"><div class="loading-state"><span class="loader"></span>Suche läuft …</div></div>`;
   const run = async () => {
     state.query = $("#articleQuery").value.trim();
-    state.category = $("#articleCategory").value === "Alle" ? "" : $("#articleCategory").value;
-    $("#articleResults").innerHTML = '<div class="loading-state"><span class="loader"></span>Suche läuft …</div>';
-    try { const items = await loadArticles({ q: state.query, category: state.category, platform: state.platform }); $("#articleResults").innerHTML = items.length ? items.map(articleCard).join("") : '<div class="empty-state">Keine passenden Anleitungen gefunden. Du kannst eine neue Anleitung einreichen.</div>'; }
-    catch (error) { $("#articleResults").innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`; }
+    state.category = $("#articleCategory").value;
+    const target = $("#articleResults");
+    target.innerHTML = '<div class="loading-state"><span class="loader"></span>Suche läuft …</div>';
+    try {
+      const items = await loadArticles({ q: state.query, category: state.category, platform: state.platform });
+      if (!items.length) {
+        target.innerHTML = '<div class="empty-state">Keine passenden Anleitungen gefunden. Du kannst eine neue Anleitung einreichen.</div>';
+        return;
+      }
+
+      const grouped = new Map();
+      for (const article of items) {
+        const name = categories.some(category => category.name === article.category) ? article.category : "Weitere Anleitungen";
+        if (!grouped.has(name)) grouped.set(name, []);
+        grouped.get(name).push(article);
+      }
+      const orderedNames = [...categories.map(category => category.name), "Weitere Anleitungen"];
+      const sections = orderedNames
+        .filter(name => grouped.has(name))
+        .map(name => {
+          const articles = grouped.get(name);
+          const description = categories.find(category => category.name === name)?.desc || "Weitere veröffentlichte Beiträge";
+          return `<section class="article-section">
+            <div class="article-section-heading">
+              <div><h2>${escapeHtml(name)}</h2><p>${escapeHtml(description)}</p></div>
+              <span class="section-count">${articles.length} ${articles.length === 1 ? "Anleitung" : "Anleitungen"}</span>
+            </div>
+            <div class="article-grid">${articles.map(articleCard).join("")}</div>
+          </section>`;
+        });
+      target.innerHTML = sections.join("");
+    } catch (error) {
+      target.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`;
+    }
   };
   $("#articleSearch").addEventListener("click", run);
   $("#articleQuery").addEventListener("keydown", event => { if (event.key === "Enter") run(); });
