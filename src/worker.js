@@ -78,6 +78,18 @@ async function api(request, env) {
       return json({ ok: true, service: "Techora API", version: "0.1.0" });
     }
 
+    if (path === "/api/auth/activate-admin" && method === "POST") {
+      const user = await currentUser(request, env);
+      if (!user) return json({ error: "Bitte melde dich zuerst an." }, 401);
+      if (user.role === "admin") return json({ ok: true, message: "Dieses Konto ist bereits Administrator." });
+      if (!env.ADMIN_SETUP_KEY) return json({ error: "Der Administrator-Schlüssel ist auf dem Server nicht eingerichtet." }, 503);
+      const body = await readBody(request);
+      const setupSecret = String(body.adminSetupKey || "");
+      if (!safeEqual(setupSecret, env.ADMIN_SETUP_KEY)) return json({ error: "Der Administrator-Schlüssel ist falsch." }, 403);
+      await env.DB.prepare("UPDATE users SET role='admin' WHERE id=?").bind(user.id).run();
+      return json({ ok: true, message: "Dein Konto wurde zum Administrator hochgestuft. Bitte melde dich einmal ab und wieder an." });
+    }
+
     if (path === "/api/auth/register" && method === "POST") {
       const body = await readBody(request);
       const username = String(body.username || "").trim();
