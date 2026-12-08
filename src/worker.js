@@ -140,24 +140,44 @@ async function api(request, env) {
     }
 
     if (path === "/api/articles" && method === "GET") {
-      const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
+      const q = (url.searchParams.get("q") || "").trim().slice(0, 100).toLowerCase();
       const category = (url.searchParams.get("category") || "").trim().slice(0, 60);
       const platformParam = url.searchParams.get("platform");
       const platform = platformParam === null ? "" : platformParam.trim().slice(0, 20);
       if (platform && !["smartphone", "android", "general", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
-      let sql = "SELECT id,platform,title,slug,summary,category,content,created_at FROM articles WHERE status='published'";
-      const args = [];
-      if (platform) { sql += " AND platform=?"; args.push(platform); }
-      if (category && category !== "Alle") { sql += " AND category=?"; args.push(category); }
-      if (q) { sql += " AND (title LIKE ? OR summary LIKE ? OR content LIKE ?)"; args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
-      sql += " ORDER BY created_at DESC LIMIT 60";
-      const result = await env.DB.prepare(sql).bind(...args).all();
-      return json({ articles: result.results || [] });
+
+      const assetResponse = await env.ASSETS.fetch(new Request(new URL("/data/guides.json", request.url)));
+      if (!assetResponse.ok) throw new Error("Die Anleitungsdatei konnte nicht geladen werden.");
+      const catalog = await assetResponse.json();
+      const builtIn = Array.isArray(catalog.guides) ? catalog.guides : [];
+      const approvedRows = await env.DB.prepare(
+        "SELECT id,platform,title,summary,category,content,created_at FROM submissions WHERE status='approved' ORDER BY created_at DESC"
+      ).all();
+      const submitted = (approvedRows.results || []).map(item => ({
+        ...item,
+        slug: slugify(item.title) + "-" + item.id
+      }));
+      let articles = [...builtIn, ...submitted];
+      if (platform) articles = articles.filter(item => item.platform === platform);
+      if (category && category !== "Alle") articles = articles.filter(item => item.category === category);
+      if (q) articles = articles.filter(item => [item.title, item.summary, item.content].some(value => String(value || "").toLowerCase().includes(q)));
+      articles.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+      return json({ articles: articles.slice(0, 60) });
     }
 
     if (path.startsWith("/api/articles/") && method === "GET") {
       const slug = decodeURIComponent(path.slice("/api/articles/".length));
-      const article = await env.DB.prepare("SELECT id,platform,title,slug,summary,category,content,created_at FROM articles WHERE slug=? AND status='published'").bind(slug).first();
+      const assetResponse = await env.ASSETS.fetch(new Request(new URL("/data/guides.json", request.url)));
+      if (!assetResponse.ok) throw new Error("Die Anleitungsdatei konnte nicht geladen werden.");
+      const catalog = await assetResponse.json();
+      let article = (Array.isArray(catalog.guides) ? catalog.guides : []).find(item => item.slug === slug) || null;
+      if (!article) {
+        const approvedRows = await env.DB.prepare(
+          "SELECT id,platform,title,summary,category,content,created_at FROM submissions WHERE status='approved'"
+        ).all();
+        const item = (approvedRows.results || []).find(row => slugify(row.title) + "-" + row.id === slug);
+        if (item) article = { ...item, slug };
+      }
       return article ? json({ article }) : json({ error: "Anleitung nicht gefunden." }, 404);
     }
 
@@ -222,14 +242,8 @@ async function api(request, env) {
         return json({ ok: true, message: "Einreichung abgelehnt." });
       }
       if (action !== "approve") return json({ error: "Ungültige Aktion." }, 400);
-      let slug = slugify(submission.title);
-      const exists = await env.DB.prepare("SELECT id FROM articles WHERE slug=?").bind(slug).first();
-      if (exists) slug += "-" + id;
-      await env.DB.prepare(
-        "INSERT INTO articles (platform,title,slug,summary,category,content,author_id) VALUES (?,?,?,?,?,?,?)"
-      ).bind(submission.platform, submission.title, slug, submission.summary, submission.category, submission.content, submission.user_id).run();
       await env.DB.prepare("UPDATE submissions SET status='approved',reviewed_at=CURRENT_TIMESTAMP WHERE id=?").bind(id).run();
-      return json({ ok: true, message: "Anleitung veröffentlicht." });
+      return json({ ok: true, message: "Anleitung veröffentlicht. Sie bleibt als freigegebene Einreichung in der Datenbank." });
     }
 
     return json({ error: "API-Endpunkt nicht gefunden." }, 404);
