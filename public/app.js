@@ -1,6 +1,10 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const view = $("#view");
-const state = { page: "home", user: null, category: "", query: "", flow: null, flowStep: null, authMode: "login", themeMode: localStorage.getItem("techora-theme") || "auto" };
+const platforms = [
+  { id: "android", label: "Android", available: true },
+  { id: "windows", label: "Windows", available: false }
+];
+const state = { page: "home", platform: localStorage.getItem("techora-platform") || "android", user: null, category: "", query: "", flow: null, flowStep: null, authMode: "login", themeMode: localStorage.getItem("techora-theme") || "auto" };
 const categories = [
   { name: "WLAN & Internet", icon: "⌁", desc: "Verbindung, Router und mobile Daten" },
   { name: "Bluetooth", icon: "ᛒ", desc: "Kopfhörer und andere Geräte verbinden" },
@@ -51,9 +55,16 @@ function setPage(page) {
   state.page = page;
   state.category = page === "articles" ? state.category : "";
   $("#breadcrumbCurrent").textContent = pageNames[page] || "Techora";
+  syncPlatformSelector();
   document.querySelectorAll("[data-page]").forEach(button => button.classList.toggle("active", button.dataset.page === page));
   $("#sidebar").classList.remove("open");
   render();
+}
+function syncPlatformSelector() {
+  const selector = $("#platformSelect");
+  if (selector) selector.value = state.platform;
+  const pill = $("#platformLabel");
+  if (pill) pill.textContent = state.platform === "windows" ? "Windows-Hilfe" : "Android-Hilfe";
 }
 function articleCard(article) {
   return `<article class="article-card" data-article="${escapeHtml(article.slug)}" tabindex="0" role="button">
@@ -65,7 +76,7 @@ async function loadArticles(params = {}) {
   const query = new URLSearchParams();
   if (params.q) query.set("q", params.q);
   if (params.category) query.set("category", params.category);
-  if (params.platform) query.set("platform", params.platform);
+  query.set("platform", params.platform || state.platform);
   return (await api("/api/articles?" + query.toString())).articles;
 }
 function renderHome() {
@@ -89,7 +100,7 @@ function renderHome() {
   loadArticles().then(items => { const target = $("#homeArticles"); if (target) target.innerHTML = items.length ? items.slice(0, 3).map(articleCard).join("") : '<div class="empty-state">Noch keine veröffentlichten Anleitungen vorhanden.</div>'; }).catch(error => { const target = $("#homeArticles"); if (target) target.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`; });
 }
 async function renderArticles() {
-  view.innerHTML = `<h1 class="page-title">Android-Anleitungen</h1><p class="page-subtitle">Durchsuche verständliche Schritt-für-Schritt-Anleitungen und finde Hilfe für dein Smartphone.</p>
+  view.innerHTML = `<h1 class="page-title">${state.platform === "windows" ? "Windows-Anleitungen" : "Android-Anleitungen"}</h1><p class="page-subtitle">Durchsuche verständliche Schritt-für-Schritt-Anleitungen und finde Hilfe für dein Gerät.</p>
     <div class="toolbar"><input class="field" id="articleQuery" placeholder="Anleitungen durchsuchen …" value="${escapeHtml(state.query)}"><select class="select-field" id="articleCategory" style="max-width:230px"><option>Alle</option>${categories.map(c => `<option ${state.category === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select><button class="primary-button" id="articleSearch">Suchen</button></div>
     <div class="article-grid" id="articleResults"><div class="loading-state"><span class="loader"></span>Suche läuft …</div></div>`;
   const run = async () => {
@@ -119,13 +130,13 @@ async function openArticle(slug) {
 async function renderAssistant() {
   view.innerHTML = `<h1 class="page-title">Problemlösungsassistent</h1><p class="page-subtitle">Wähle ein Problem. Der Assistent führt dich mit einfachen Fragen zu passenden Lösungsschritten.</p><div class="assistant-layout"><section class="content-card assistant-panel" id="assistantMain"><div class="loading-state"><span class="loader"></span>Assistenten werden geladen …</div></section><aside class="content-card"><span class="article-tag">SO FUNKTIONIERT'S</span><h2>Schritt für Schritt</h2><p class="muted" style="line-height:1.8">Du beantwortest kurze Fragen. Je nach Antwort zeigt Techora den nächsten sinnvollen Prüfschritt oder eine Anleitung aus der Wissensdatenbank.</p><div class="notice">Die Vorschläge stammen aus vorbereiteten Inhalten und werden nicht von einer KI erzeugt.</div><button class="secondary-button" data-page="articles">Anleitungen durchsuchen</button></aside></div>`;
   try {
-    const { flows } = await api("/api/assistant/flows");
+    const { flows } = await api("/api/assistant/flows?platform=" + encodeURIComponent(state.platform));
     $("#assistantMain").innerHTML = `<span class="article-tag">WÄHLE EIN THEMA</span><h2>Wobei brauchst du Hilfe?</h2><p class="muted">Starte mit dem Bereich, der dein Problem am besten beschreibt.</p><div class="assistant-options">${flows.map(f => `<button class="option-button" data-flow="${escapeHtml(f.slug)}"><strong>${escapeHtml(f.title)}</strong><br><span class="muted">${escapeHtml(f.description)}</span></button>`).join("") || '<p class="muted">Noch keine Assistenten verfügbar.</p>'}</div>`;
   } catch (error) { $("#assistantMain").innerHTML = `<div class="notice error">${escapeHtml(error.message)}</div>`; }
 }
 async function startFlow(slug) {
   try {
-    const { flow } = await api("/api/assistant/flows/" + encodeURIComponent(slug));
+    const { flow } = await api("/api/assistant/flows/" + encodeURIComponent(slug) + "?platform=" + encodeURIComponent(state.platform));
     state.flow = flow; state.flowStep = flow.start; renderFlowStep();
   } catch (error) { toast(error.message); }
 }
@@ -156,7 +167,7 @@ function renderSubmit() {
     event.preventDefault();
     const button = event.submitter; button.disabled = true; button.textContent = "Wird eingereicht …";
     try {
-      const body = { title: $("#subTitle").value, category: $("#subCategory").value, summary: $("#subSummary").value, content: $("#subContent").value };
+      const body = { platform: state.platform, title: $("#subTitle").value, category: $("#subCategory").value, summary: $("#subSummary").value, content: $("#subContent").value };
       if (!state.user) { body.guestName = $("#guestName").value; body.guestEmail = $("#guestEmail").value; }
       const result = await api("/api/submissions", { method: "POST", body: JSON.stringify(body) });
       $("#submitMessage").innerHTML = `<div class="notice success">${escapeHtml(result.message)}</div>`;
@@ -271,6 +282,18 @@ $("#themeToggle").addEventListener("click", () => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (state.themeMode === "auto") applyTheme(); });
 $("#mobileMenu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+$("#platformSelect").addEventListener("change", event => {
+  const nextPlatform = platforms.find(item => item.id === event.target.value);
+  if (!nextPlatform?.available) { syncPlatformSelector(); return; }
+  state.platform = nextPlatform.id;
+  state.category = "";
+  state.query = "";
+  state.flow = null;
+  localStorage.setItem("techora-platform", state.platform);
+  syncPlatformSelector();
+  setPage("home");
+  toast("Android-Hilfe ausgewählt.");
+});
 $("#accountButton").addEventListener("click", () => setPage("account"));
 $("#year").textContent = new Date().getFullYear();
 applyTheme();
