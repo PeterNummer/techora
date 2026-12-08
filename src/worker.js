@@ -234,7 +234,7 @@ async function api(request, env) {
       const name = senderName || user?.username || "";
       if (subject.length < 3 || subject.length > 120) return json({ error: "Der Betreff muss 3 bis 120 Zeichen lang sein." }, 400);
       if (message.length < 10 || message.length > 10000) return json({ error: "Die Nachricht muss 10 bis 10.000 Zeichen lang sein." }, 400);
-      if (senderEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(senderEmail)) return json({ error: "Bitte gib eine gültige E-Mail-Adresse ein." }, 400);
+      if (senderEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(senderEmail)) return json({ error: "Bitte gib eine gültige E-Mail-Adresse ein." }, 400);
       await env.DB.prepare(
         "INSERT INTO contact_messages (user_id,sender_name,sender_email,subject,message) VALUES (?,?,?,?,?)"
       ).bind(user?.id || null, name || null, email || null, subject, message).run();
@@ -248,7 +248,7 @@ async function api(request, env) {
       return json({ messages: rows.results || [] });
     }
 
-    const contactReviewMatch = path.match(/^\\/api\\/admin\\/contact-messages\\/(\\d+)$/);
+    const contactReviewMatch = path.match(/^\/api\/admin\/contact-messages\/(\d+)$/);
     if (contactReviewMatch && method === "POST") {
       const admin = await requireAdmin(request, env);
       if (!admin) return json({ error: "Keine Berechtigung." }, 403);
