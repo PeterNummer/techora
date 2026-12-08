@@ -179,7 +179,22 @@ function renderSubmit() {
 }
 function renderAccount() {
   if (state.user) {
-    view.innerHTML = `<h1 class="page-title">Mein Konto</h1><p class="page-subtitle">Verwalte deine Techora-Sitzung.</p><section class="form-card"><span class="article-tag">${state.user.role === "admin" ? "ADMINISTRATOR" : "MITGLIED"}</span><h2 style="margin:15px 0 5px">${escapeHtml(state.user.username)}</h2><p class="muted">${escapeHtml(state.user.email)}</p><div class="form-actions"><button class="primary-button" id="logoutButton">Abmelden</button>${state.user.role === "admin" ? '<button class="secondary-button" data-page="admin">Administration öffnen</button>' : ""}</div></section>`;
+    view.innerHTML = `<h1 class="page-title">Mein Konto</h1><p class="page-subtitle">Verwalte deine Techora-Sitzung.</p><section class="form-card"><span class="article-tag">${state.user.role === "admin" ? "ADMINISTRATOR" : "MITGLIED"}</span><h2 style="margin:15px 0 5px">${escapeHtml(state.user.username)}</h2><p class="muted">${escapeHtml(state.user.email)}</p><div class="form-actions"><button class="primary-button" id="logoutButton">Abmelden</button>${state.user.role === "admin" ? '<button class="secondary-button" data-page="admin">Administration öffnen</button>' : ""}</div></section>${state.user.role !== "admin" ? `<section class="form-card" style="max-width:560px;margin-top:18px"><h2>Administrator aktivieren</h2><p class="muted">Wenn du den privaten Einrichtungsschlüssel besitzt, kannst du dieses bestehende Konto zum Administrator hochstufen.</p><form id="activateAdminForm"><div class="form-field"><label for="activateAdminKey">Administrator-Schlüssel</label><input class="field" id="activateAdminKey" type="password" autocomplete="off" required></div><button class="primary-button" type="submit">Admin-Rechte aktivieren</button><div id="activateAdminMessage"></div></form></section>` : ""}`;
+    const activateForm = $("#activateAdminForm");
+    if (activateForm) activateForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = activateForm.querySelector("button[type=submit]");
+      const message = $("#activateAdminMessage");
+      button.disabled = true;
+      try {
+        const result = await api("/api/auth/activate-admin", { method: "POST", body: JSON.stringify({ adminSetupKey: $("#activateAdminKey").value }) });
+        message.innerHTML = `<div class="notice success">${escapeHtml(result.message)}</div>`;
+        await loadUser();
+        if (state.user?.role === "admin") setTimeout(() => renderAccount(), 700);
+      } catch (error) {
+        message.innerHTML = `<div class="notice error">${escapeHtml(error.message)}</div>`;
+      } finally { button.disabled = false; }
+    });
     $("#logoutButton").addEventListener("click", async () => { try { await api("/api/auth/logout", { method: "POST" }); state.user = null; updateAvatar(); toast("Du wurdest abgemeldet."); renderAccount(); } catch (error) { toast(error.message); } });
     return;
   }
