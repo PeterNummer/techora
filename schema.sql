@@ -33,6 +33,18 @@ CREATE TABLE IF NOT EXISTS submissions (
   reviewed_at TEXT
 );
 
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  sender_name TEXT,
+  sender_email TEXT,
+  subject TEXT NOT NULL,
+  message TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','closed')),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  closed_at TEXT
+);
+
 CREATE TABLE IF NOT EXISTS assistant_flows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   platform TEXT NOT NULL DEFAULT 'android',
@@ -45,6 +57,7 @@ CREATE TABLE IF NOT EXISTS assistant_flows (
 
 CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status);
 CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_contact_messages_status_created ON contact_messages(status, created_at);
 
 INSERT OR IGNORE INTO articles (platform,title,slug,summary,category,content) VALUES
 ('android','Android: WLAN verbindet sich nicht','android-wlan-verbindet-sich-nicht','Prüfe die häufigsten Ursachen, wenn dein Smartphone keine WLAN-Verbindung herstellt.','WLAN & Internet','## WLAN-Verbindung prüfen\n\n1. Schalte WLAN aus und nach einigen Sekunden wieder ein.\n2. Prüfe, ob andere Geräte mit demselben Netzwerk verbunden sind.\n3. Starte dein Smartphone und gegebenenfalls den Router neu.\n4. Öffne die WLAN-Einstellungen, wähle das Netzwerk und verbinde dich erneut.\n\n**Hinweis:** Das Löschen eines gespeicherten Netzwerks entfernt auch dessen gespeichertes Passwort.'),
