@@ -1,6 +1,12 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const view = $("#view");
-const state = { page: "home", user: null, category: "", query: "", flow: null, flowStep: null, authMode: "login", themeMode: localStorage.getItem("techora-theme") || "auto" };
+const state = { page: "home", user: null, category: "", query: "", platform: "smartphone", flow: null, flowStep: null, authMode: "login", themeMode: localStorage.getItem("techora-theme") || "auto" };
+const platforms = [
+  { id: "smartphone", label: "Smartphone allgemein", available: true, description: "Hilfe, die für viele Smartphones gilt", icon: "📱" },
+  { id: "android", label: "Android", available: true, description: "Anleitungen speziell für Android", icon: "🤖" },
+  { id: "general", label: "Allgemeine Technik", available: true, description: "WLAN, Router und technische Grundlagen", icon: "🌐" },
+  { id: "windows", label: "Windows", available: false, description: "PC-Hilfe folgt später", icon: "💻" }
+];
 const categories = [
   { name: "WLAN & Internet", icon: "⌁", desc: "Verbindung, Router und mobile Daten" },
   { name: "Bluetooth", icon: "ᛒ", desc: "Kopfhörer und andere Geräte verbinden" },
@@ -93,14 +99,15 @@ function renderHome() {
   }).catch(error => { const target = $("#homeArticles"); if (target) target.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`; });
 }
 async function renderArticles() {
-  view.innerHTML = `<h1 class="page-title">Android-Anleitungen</h1><p class="page-subtitle">Durchsuche verständliche Schritt-für-Schritt-Anleitungen und finde Hilfe für dein Smartphone.</p>
+  const currentPlatform = platforms.find(item => item.id === state.platform) || platforms[0];
+  view.innerHTML = `<h1 class="page-title">${escapeHtml(currentPlatform.label)} – Anleitungen</h1><p class="page-subtitle">Durchsuche passende Schritt-für-Schritt-Anleitungen für diesen Bereich.</p>
     <div class="toolbar"><input class="field" id="articleQuery" placeholder="Anleitungen durchsuchen …" value="${escapeHtml(state.query)}"><select class="select-field" id="articleCategory" style="max-width:230px"><option>Alle</option>${categories.map(c => `<option ${state.category === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select><button class="primary-button" id="articleSearch">Suchen</button></div>
     <div class="article-grid" id="articleResults"><div class="loading-state"><span class="loader"></span>Suche läuft …</div></div>`;
   const run = async () => {
     state.query = $("#articleQuery").value.trim();
     state.category = $("#articleCategory").value === "Alle" ? "" : $("#articleCategory").value;
     $("#articleResults").innerHTML = '<div class="loading-state"><span class="loader"></span>Suche läuft …</div>';
-    try { const items = await loadArticles({ q: state.query, category: state.category }); $("#articleResults").innerHTML = items.length ? items.map(articleCard).join("") : '<div class="empty-state">Keine passenden Anleitungen gefunden. Du kannst eine neue Anleitung einreichen.</div>'; }
+    try { const items = await loadArticles({ q: state.query, category: state.category, platform: state.platform }); $("#articleResults").innerHTML = items.length ? items.map(articleCard).join("") : '<div class="empty-state">Keine passenden Anleitungen gefunden. Du kannst eine neue Anleitung einreichen.</div>'; }
     catch (error) { $("#articleResults").innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`; }
   };
   $("#articleSearch").addEventListener("click", run);
@@ -261,8 +268,8 @@ document.addEventListener("click", event => {
     const selected = platforms.find(item => item.id === platformButton.dataset.platform);
     if (!selected?.available) return;
     state.platform = selected.id; state.category = ""; state.query = ""; state.flow = null;
-    localStorage.setItem("techora-platform", state.platform);
-    syncPlatformSelector(); setPage("articles"); return;
+    const picker = $("#platformSelect"); if (picker) picker.value = selected.id;
+    setPage("articles"); return;
   }
   const articleButton = event.target.closest("[data-article]");
   if (articleButton) { openArticle(articleButton.dataset.article); return; }
