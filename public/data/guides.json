@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "guides": [
+    {
+      "platform": "android",
+      "title": "Android: WLAN verbindet sich nicht",
+      "slug": "android-wlan-verbindet-sich-nicht",
+      "summary": "Prüfe die häufigsten Ursachen, wenn dein Smartphone keine WLAN-Verbindung herstellt.",
+      "category": "WLAN & Internet",
+      "content": "## WLAN-Verbindung prüfen\\n\\n1. Schalte WLAN aus und nach einigen Sekunden wieder ein.\\n2. Prüfe, ob andere Geräte mit demselben Netzwerk verbunden sind.\\n3. Starte dein Smartphone und gegebenenfalls den Router neu.\\n4. Öffne die WLAN-Einstellungen, wähle das Netzwerk und verbinde dich erneut.\\n\\n**Hinweis:** Das Löschen eines gespeicherten Netzwerks entfernt auch dessen gespeichertes Passwort."
+    },
+    {
+      "platform": "android",
+      "title": "Bluetooth-Gerät wird nicht gefunden",
+      "slug": "android-bluetooth-geraet-wird-nicht-gefunden",
+      "summary": "So gehst du vor, wenn Kopfhörer oder andere Bluetooth-Geräte nicht angezeigt werden.",
+      "category": "Bluetooth",
+      "content": "## Bluetooth prüfen\\n\\n1. Aktiviere Bluetooth auf beiden Geräten.\\n2. Versetze das Zubehör in den Kopplungsmodus.\\n3. Halte die Geräte in geringer Entfernung.\\n4. Öffne auf Android die Bluetooth-Einstellungen und suche erneut.\\n5. Falls es weiterhin nicht erscheint, starte beide Geräte neu."
+    },
+    {
+      "platform": "android",
+      "title": "Android-Smartphone reagiert langsam",
+      "slug": "android-smartphone-reagiert-langsam",
+      "summary": "Einige einfache Prüfungen, wenn Apps oder Menüs verzögert reagieren.",
+      "category": "Leistung",
+      "content": "## Smartphone reagiert langsam\\n\\n1. Starte das Smartphone neu.\\n2. Prüfe, ob ausreichend freier Speicher vorhanden ist.\\n3. Installiere verfügbare System- und App-Updates.\\n4. Schließe Apps, die du gerade nicht benötigst.\\n\\nVermeide sogenannte Cleaner-Apps, die weitreichende Berechtigungen verlangen."
+    },
+    {
+      "platform": "android",
+      "title": "Mobile Daten funktionieren nicht",
+      "slug": "android-mobile-daten-funktionieren-nicht",
+      "summary": "Prüfe, warum dein Android-Smartphone unterwegs keine Internetverbindung über das Mobilfunknetz herstellt.",
+      "category": "WLAN & Internet",
+      "content": "## Mobile Daten prüfen\n\n1. Öffne die Schnelleinstellungen und kontrolliere, ob mobile Daten eingeschaltet sind.\n2. Prüfe, ob der Flugmodus ausgeschaltet ist.\n3. Starte das Smartphone neu.\n4. Kontrolliere, ob du an deinem Standort Mobilfunkempfang hast.\n5. Prüfe in den Einstellungen, ob deine SIM-Karte aktiv ist und dein Datentarif noch verfügbar ist.\n\n**Hinweis:** Die Bezeichnungen der Menüs unterscheiden sich je nach Hersteller und Android-Version. Wenn andere Geräte im selben Netz ebenfalls Probleme haben, kann eine Netzstörung vorliegen."
+    },
+    {
+      "platform": "android",
+      "title": "WLAN-Hotspot einrichten",
+      "slug": "android-wlan-hotspot-einrichten",
+      "summary": "Teile die mobile Internetverbindung deines Smartphones mit einem anderen Gerät.",
+      "category": "WLAN & Internet",
+      "content": "## Hotspot einschalten\n\n1. Öffne die Einstellungen deines Smartphones.\n2. Suche nach „Hotspot“, „Mobiler Hotspot“ oder „Tethering“.\n3. Öffne die Hotspot-Einstellungen.\n4. Lege einen Netzwerknamen und ein sicheres Passwort fest.\n5. Aktiviere den WLAN-Hotspot.\n6. Öffne auf dem anderen Gerät die WLAN-Liste und verbinde dich mit deinem Hotspot.\n\n**Wichtig:** Die verbundenen Geräte verwenden dein mobiles Datenvolumen. Schalte den Hotspot wieder aus, wenn du ihn nicht mehr benötigst."
+    },
+    {
+      "platform": "android",
+      "title": "Speicherplatz auf Android freigeben",
+      "slug": "android-speicherplatz-freigeben",
+      "summary": "Finde heraus, was Speicher belegt und wie du wieder Platz schaffen kannst.",
+      "category": "Leistung",
+      "content": "## Speicherplatz prüfen\n\n1. Öffne Einstellungen und suche nach „Speicher“.\n2. Sieh nach, welche Bereiche besonders viel Platz belegen.\n3. Lösche Dateien, die du sicher nicht mehr brauchst.\n4. Prüfe den Download-Ordner und große Videos.\n5. Deinstalliere Apps, die du nicht mehr verwendest.\n6. Sichere wichtige Fotos und Dateien, bevor du sie vom Gerät löschst.\n\n**Achtung:** Lösche keine Dateien oder App-Daten, deren Bedeutung du nicht kennst. Der Papierkorb einer Galerie-App kann weiterhin Speicher belegen."
+    },
+    {
+      "platform": "android",
+      "title": "Eine Android-App stürzt ständig ab",
+      "slug": "android-app-stuerzt-staendig-ab",
+      "summary": "Diese Schritte helfen, wenn eine App direkt schließt oder nicht mehr reagiert.",
+      "category": "Apps & Handy",
+      "content": "## App-Fehler beheben\n\n1. Starte die App erneut.\n2. Starte dein Smartphone neu.\n3. Öffne den Play Store und prüfe, ob ein Update für die App verfügbar ist.\n4. Öffne Einstellungen > Apps > betroffene App und prüfe, ob ein Update oder eine Berechtigungsanpassung nötig ist.\n5. Prüfe, ob genügend freier Speicher vorhanden ist.\n\nWenn nichts hilft, kannst du den App-Cache in den App-Einstellungen leeren, sofern diese Option angeboten wird.\n\n**Achtung:** „Daten löschen“ ist etwas anderes als „Cache leeren“ und kann lokale Einstellungen oder gespeicherte Inhalte entfernen."
+    },
+    {
+      "platform": "android",
+      "title": "Android-Systemupdates installieren",
+      "slug": "android-android-updates-installieren",
+      "summary": "So suchst du nach verfügbaren Android- und Sicherheitsupdates.",
+      "category": "Apps & Handy",
+      "content": "## Nach Updates suchen\n\n1. Verbinde dein Smartphone möglichst mit einem WLAN.\n2. Stelle sicher, dass der Akku ausreichend geladen ist.\n3. Öffne die Einstellungen.\n4. Suche nach „Systemupdate“, „Softwareupdate“ oder „Nach Updates suchen“.\n5. Folge den angezeigten Schritten, wenn ein Update verfügbar ist.\n6. Warte, bis die Installation abgeschlossen ist.\n\nDie genaue Menübezeichnung hängt vom Hersteller ab. Nicht jedes Smartphone erhält neue Android-Versionen gleichzeitig."
+    },
+    {
+      "platform": "android",
+      "title": "Screenshot auf Android erstellen",
+      "slug": "android-screenshot-erstellen",
+      "summary": "Erstelle ein Bildschirmfoto und finde es anschließend in deiner Galerie.",
+      "category": "Apps & Handy",
+      "content": "## Bildschirmfoto aufnehmen\n\n1. Öffne den Bildschirm, den du festhalten möchtest.\n2. Drücke bei vielen Geräten gleichzeitig kurz die Ein-/Aus-Taste und die Leiser-Taste.\n3. Warte auf die Vorschau oder Animation.\n4. Öffne anschließend deine Fotos- oder Galerie-App.\n5. Suche im Album „Screenshots“ oder „Bildschirmfotos“.\n\nBei manchen Herstellern gibt es zusätzliche Gesten oder eine Screenshot-Funktion in den Schnelleinstellungen."
+    },
+    {
+      "platform": "android",
+      "title": "Standard-Apps unter Android ändern",
+      "slug": "android-standard-apps-aendern",
+      "summary": "Lege fest, welche App zum Beispiel Links, Telefonate oder SMS standardmäßig öffnet.",
+      "category": "Apps & Handy",
+      "content": "## Standard-App auswählen\n\n1. Öffne die Einstellungen.\n2. Suche nach „Standard-Apps“ oder „Standardmäßig öffnen“.\n3. Wähle die gewünschte Kategorie, zum Beispiel Browser oder Telefon.\n4. Tippe auf die App, die du künftig verwenden möchtest.\n5. Kehre zurück und prüfe, ob die Auswahl übernommen wurde.\n\nNicht jede App-Kategorie lässt sich auf jedem Gerät frei ändern. Die verfügbaren Optionen hängen von Android-Version und Hersteller ab."
+    },
+    {
+      "platform": "android",
+      "title": "QR-Code mit dem Smartphone scannen",
+      "slug": "android-qr-code-scannen",
+      "summary": "Scanne einen QR-Code mit der Kamera oder einer integrierten Funktion deines Smartphones.",
+      "category": "Apps & Handy",
+      "content": "## QR-Code scannen\n\n1. Öffne die Kamera-App.\n2. Richte die Kamera auf den QR-Code, ohne ein Foto aufzunehmen.\n3. Warte, bis ein Hinweis oder Link erscheint.\n4. Prüfe, ob die angezeigte Adresse vertrauenswürdig ist.\n5. Öffne den Link nur, wenn du der Quelle vertraust.\n\nFalls die Kamera keinen QR-Code erkennt, suche in den Schnelleinstellungen oder in Google Lens nach einer Scan-Funktion.\n\n**Sicherheitstipp:** Ein QR-Code kann auch auf eine betrügerische Webseite führen. Prüfe die Adresse, bevor du persönliche Daten eingibst."
+    },
+    {
+      "platform": "smartphone",
+      "title": "Smartphone neu starten",
+      "slug": "smartphone-neu-starten",
+      "summary": "So startest du dein Smartphone neu.",
+      "category": "Apps & Handy",
+      "content": "## Smartphone neu starten\n\n1. Speichere, was du gerade machst.\n2. Öffne das Ein/Aus-Menü.\n3. Tippe auf „Neu starten“.\n4. Warte, bis das Smartphone wieder an ist.\n5. Prüfe, ob das Problem weg ist.\n\nDie genaue Bedienung kann je nach Gerät etwas anders sein."
+    },
+    {
+      "platform": "smartphone",
+      "title": "Flugmodus ein- und ausschalten",
+      "slug": "smartphone-flugmodus-ein-ausschalten",
+      "summary": "So schaltest du den Flugmodus ein und wieder aus.",
+      "category": "WLAN & Internet",
+      "content": "## Flugmodus verwenden\n\n1. Wische vom oberen Bildschirmrand nach unten.\n2. Suche das Flugzeug-Symbol.\n3. Tippe darauf, um den Flugmodus einzuschalten.\n4. Warte kurz.\n5. Tippe noch einmal darauf, um ihn auszuschalten.\n\nDanach sollten Mobilfunk und Internet wieder funktionieren. Im Flugzeug beachte bitte die Anweisungen der Fluggesellschaft."
+    },
+    {
+      "platform": "smartphone",
+      "title": "Smartphone mit einem WLAN verbinden",
+      "slug": "smartphone-mit-wlan-verbinden",
+      "summary": "So verbindest du dein Smartphone mit einem WLAN.",
+      "category": "WLAN & Internet",
+      "content": "## Mit WLAN verbinden\n\n1. Öffne die Einstellungen.\n2. Tippe auf „WLAN“.\n3. Schalte WLAN ein.\n4. Wähle dein Netzwerk aus.\n5. Gib das WLAN-Passwort ein.\n6. Warte, bis „Verbunden“ angezeigt wird."
+    },
+    {
+      "platform": "smartphone",
+      "title": "Akkuverbrauch prüfen",
+      "slug": "smartphone-akkuverbrauch-pruefen",
+      "summary": "So findest du heraus, welche Apps viel Akku verbrauchen.",
+      "category": "Akku & Energie",
+      "content": "## Akkuverbrauch prüfen\n\n1. Öffne die Einstellungen.\n2. Suche nach „Akku“ oder „Batterie“.\n3. Öffne die Akku-Übersicht.\n4. Schau nach, welche Apps viel Akku verbrauchen.\n5. Prüfe, ob du diese Apps wirklich brauchst oder aktualisieren kannst.\n\nDie Menüs können je nach Smartphone anders aussehen."
+    },
+    {
+      "platform": "smartphone",
+      "title": "Bluetooth-Kopfhörer verbinden",
+      "slug": "smartphone-bluetooth-kopfhoerer-verbinden",
+      "summary": "So verbindest du kabellose Kopfhörer mit deinem Smartphone.",
+      "category": "Bluetooth",
+      "content": "## Kopfhörer verbinden\n\n1. Schalte deine Kopfhörer ein.\n2. Aktiviere den Kopplungsmodus. Wie das geht, steht in der Anleitung der Kopfhörer.\n3. Öffne die Bluetooth-Einstellungen auf deinem Smartphone.\n4. Schalte Bluetooth ein.\n5. Tippe auf den Namen deiner Kopfhörer.\n6. Bestätige die Verbindung.\n\nWenn die Kopfhörer nicht angezeigt werden, starte sie und dein Smartphone neu."
+    },
+    {
+      "platform": "smartphone",
+      "title": "Speicherplatz auf dem Smartphone prüfen",
+      "slug": "smartphone-speicherplatz-pruefen",
+      "summary": "So prüfst du, wie viel Speicherplatz noch frei ist.",
+      "category": "Leistung",
+      "content": "## Speicherplatz prüfen\n\n1. Öffne die Einstellungen.\n2. Suche nach „Speicher“.\n3. Warte, bis die Übersicht erscheint.\n4. Dort siehst du, wie viel Speicher belegt und frei ist.\n5. Lösche nur Dateien oder Apps, die du nicht mehr brauchst.\n\nSichere wichtige Fotos und Dateien vorher. Lösche keine App-Daten, wenn du nicht weißt, was dabei verloren gehen kann."
+    },
+    {
+      "platform": "general",
+      "title": "Router richtig neu starten",
+      "slug": "general-router-neu-starten",
+      "summary": "So startest du deinen Router neu.",
+      "category": "WLAN & Internet",
+      "content": "## Router neu starten\n\n1. Sage anderen Personen kurz Bescheid: Das Internet fällt für einige Minuten aus.\n2. Ziehe den Stromstecker des Routers heraus.\n3. Warte etwa 30 Sekunden.\n4. Stecke den Stromstecker wieder ein.\n5. Warte einige Minuten, bis der Router gestartet ist.\n6. Prüfe, ob das Internet wieder funktioniert.\n\nDrücke nicht die Reset-Taste. Sie kann den Router auf Werkseinstellungen zurücksetzen."
+    },
+    {
+      "platform": "general",
+      "title": "WLAN-Signal verbessern",
+      "slug": "general-wlan-signal-verbessern",
+      "summary": "Mit diesen Tipps kannst du dein WLAN verbessern.",
+      "category": "WLAN & Internet",
+      "content": "## WLAN verbessern\n\n1. Stelle den Router möglichst frei auf.\n2. Stelle ihn möglichst nicht auf den Boden oder in einen Schrank.\n3. Halte ihn von großen Metallflächen fern.\n4. Teste das WLAN in verschiedenen Räumen.\n5. Starte den Router bei Problemen neu.\n\nWenn das WLAN nicht überall reicht, kann ein WLAN-Repeater helfen."
+    },
+    {
+      "platform": "general",
+      "title": "Internetgeschwindigkeit testen",
+      "slug": "general-internetgeschwindigkeit-testen",
+      "summary": "So testest du, wie schnell deine Internetverbindung ist.",
+      "category": "WLAN & Internet",
+      "content": "## Internetgeschwindigkeit testen\n\n1. Öffne einen Internet-Geschwindigkeitstest.\n2. Starte den Test.\n3. Warte, bis das Ergebnis angezeigt wird.\n4. Du siehst dann Download, Upload und Ping.\n5. Wiederhole den Test später noch einmal.\n\nAndere Geräte und eine schlechte WLAN-Verbindung können das Ergebnis beeinflussen."
+    },
+    {
+      "platform": "general",
+      "title": "2,4-GHz- und 5-GHz-WLAN verstehen",
+      "slug": "general-wlan-24-und-5-ghz",
+      "summary": "Der einfache Unterschied zwischen 2,4-GHz- und 5-GHz-WLAN.",
+      "category": "WLAN & Internet",
+      "content": "## 2,4 GHz oder 5 GHz?\n\n- **2,4 GHz:** Reicht oft weiter und kommt besser durch Wände.\n- **5 GHz:** Ist oft schneller, hat aber eine kürzere Reichweite.\n- **Wichtig:** Nicht jedes Gerät unterstützt beide WLAN-Arten.\n\n## Was soll ich wählen?\n\nNutze 5 GHz, wenn du nah am Router bist. Nutze 2,4 GHz, wenn du weiter entfernt bist oder dein Gerät nur dieses Band unterstützt."
+    },
+    {
+      "platform": "general",
+      "title": "Netzwerkkabel richtig anschließen",
+      "slug": "general-netzwerkkabel-anschliessen",
+      "summary": "So verbindest du deinen Computer oder deine Konsole per LAN-Kabel.",
+      "category": "WLAN & Internet",
+      "content": "## LAN-Kabel anschließen\n\n1. Suche einen freien LAN-Anschluss am Router.\n2. Stecke ein Ende des Kabels in den Router.\n3. Stecke das andere Ende in deinen Computer oder deine Konsole.\n4. Warte kurz.\n5. Prüfe, ob die Internetverbindung funktioniert.\n\nWenn es nicht klappt, probiere einen anderen LAN-Anschluss oder ein anderes Kabel."
+    },
+    {
+      "platform": "general",
+      "title": "Browser-Cache und Cookies verstehen",
+      "slug": "general-browser-cache-cookies",
+      "summary": "Einfach erklärt: Cache und Cookies im Browser.",
+      "category": "Sicherheit",
+      "content": "## Was sind Cache und Cookies?\n\n- **Cache:** Speichert Teile von Webseiten, damit sie schneller laden.\n- **Cookies:** Speichern zum Beispiel Einstellungen oder deinen Login-Status.\n\n## Browserdaten löschen\n\n1. Öffne die Einstellungen deines Browsers.\n2. Suche nach „Browserdaten löschen“.\n3. Wähle aus, welche Daten gelöscht werden sollen.\n4. Bestätige.\n\nAchtung: Wenn du Cookies löschst, wirst du auf manchen Webseiten abgemeldet."
+    }
+  ]
+}
