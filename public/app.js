@@ -259,6 +259,8 @@ async function render() {
   else if (state.page === "admin") await renderAdmin();
 }
 document.addEventListener("click", event => {
+  const areaSelectButton = event.target.closest("[data-area-select]");
+  if (areaSelectButton) { event.preventDefault(); state.category = ""; state.query = ""; setPage("home"); return; }
   const pageButton = event.target.closest("[data-page]");
   if (pageButton) { event.preventDefault(); setPage(pageButton.dataset.page); return; }
   const categoryButton = event.target.closest("[data-category]");
@@ -290,6 +292,11 @@ $("#themeToggle").addEventListener("click", () => {
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { if (state.themeMode === "auto") applyTheme(); });
 $("#mobileMenu").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
+$("#platformSelect").addEventListener("change", event => {
+  const selected = platforms.find(item => item.id === event.target.value);
+  if (!selected?.available) { event.target.value = state.platform; return; }
+  state.platform = selected.id; state.category = ""; state.query = ""; setPage("articles");
+});
 $("#accountButton").addEventListener("click", () => setPage("account"));
 $("#year").textContent = new Date().getFullYear();
 applyTheme();
