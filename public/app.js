@@ -173,7 +173,7 @@ function renderAccount() {
   }
   view.innerHTML = `<h1 class="page-title">Willkommen bei Techora</h1><p class="page-subtitle">Melde dich an oder erstelle ein kostenloses Konto.</p><section class="form-card" style="max-width:560px">
     <div class="form-actions" style="margin-bottom:20px"><button class="secondary-button" id="loginTab">Anmelden</button><button class="secondary-button" id="registerTab">Registrieren</button></div>
-    <form id="authForm"><div class="form-field"><label for="authEmail">E-Mail-Adresse</label><input class="field" id="authEmail" type="email" required autocomplete="email"></div>
+    <form id="authForm" novalidate><div class="form-field"><label for="authEmail">E-Mail-Adresse</label><input class="field" id="authEmail" type="email" required autocomplete="email"></div>
       <div id="registerFields" hidden><div class="form-field"><label for="authUsername">Benutzername</label><input class="field" id="authUsername" minlength="3" maxlength="24" autocomplete="username"></div><div class="form-field"><label for="adminSetupKey">Administrator-Schlüssel (nur bei der Ersteinrichtung)</label><input class="field" id="adminSetupKey" type="password" autocomplete="off"><small>Normalerweise leer lassen. Nur mit dem privaten Schlüssel des Website-Betreibers wird ein Administratorkonto erstellt.</small></div></div>
       <div class="form-field"><label for="authPassword">Passwort</label><input class="field" id="authPassword" type="password" required minlength="10" autocomplete="current-password"></div>
       <button class="primary-button" type="submit" id="authSubmit">Anmelden</button><div id="authMessage"></div></form>
@@ -184,7 +184,33 @@ function renderAccount() {
   $("#registerTab").addEventListener("click", () => setMode("register"));
   setMode("login");
   $("#authForm").addEventListener("submit", async event => {
-    event.preventDefault(); const button = $("#authSubmit"); button.disabled = true;
+    event.preventDefault();
+    const emailInput = $("#authEmail");
+    const usernameInput = $("#authUsername");
+    const passwordInput = $("#authPassword");
+    const message = $("#authMessage");
+    message.innerHTML = "";
+    if (!emailInput.checkValidity()) {
+      message.innerHTML = '<div class="notice error">Bitte gib eine gültige E-Mail-Adresse ein.</div>';
+      emailInput.focus();
+      return;
+    }
+    if (state.authMode === "register" && usernameInput.value.trim().length < 3) {
+      message.innerHTML = '<div class="notice error">Der Benutzername muss mindestens 3 Zeichen lang sein.</div>';
+      usernameInput.focus();
+      return;
+    }
+    if (state.authMode === "register" && passwordInput.value.length < 10) {
+      message.innerHTML = '<div class="notice error">Dein Passwort ist zu kurz. Es muss mindestens 10 Zeichen enthalten.</div>';
+      passwordInput.focus();
+      return;
+    }
+    if (!passwordInput.value) {
+      message.innerHTML = '<div class="notice error">Bitte gib dein Passwort ein.</div>';
+      passwordInput.focus();
+      return;
+    }
+    const button = $("#authSubmit"); button.disabled = true;
     try {
       if (state.authMode === "register") {
         await api("/api/auth/register", { method: "POST", body: JSON.stringify({ email: $("#authEmail").value, username: $("#authUsername").value, password: $("#authPassword").value, adminSetupKey: $("#adminSetupKey").value }) });
