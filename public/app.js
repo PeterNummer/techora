@@ -86,6 +86,7 @@ function renderHome() {
     <div class="section-head"><div><h2>Wobei brauchst du Hilfe?</h2><p>Wähle einen Bereich, um die passenden Anleitungen zu sehen.</p></div></div>
     <section class="category-grid area-grid">
       ${platforms.map(item => `<button class="category-card area-card ${item.available ? "" : "area-disabled"}" data-platform="${item.id}" ${item.available ? "" : "disabled"}><span class="cat-icon">${item.icon}</span><strong>${escapeHtml(item.label)}</strong><small>${escapeHtml(item.description)}</small>${item.available ? '<span class="read-more">Bereich öffnen →</span>' : '<span class="read-more">Demnächst verfügbar</span>'}</button>`).join("")}
+      <button class="category-card area-card all-articles-card" data-all-articles><span class="cat-icon">▤</span><strong>Alle Anleitungen</strong><small>Alle veröffentlichten Anleitungen aus sämtlichen Bereichen anzeigen</small><span class="read-more">Gesamte Wissensdatenbank öffnen →</span></button>
     </section>
     <div class="section-head"><div><h2>Probleme lösen</h2><p>Der geführte Assistent hilft dir bei der Suche nach einer Lösung.</p></div></div>
     <section class="assistant-banner"><div class="banner-icon">✧</div><div class="banner-copy"><strong>Techora Problemlösungsassistent</strong><span>Beantworte ein paar einfache Fragen und erhalte passende Schritte aus unserer Wissensdatenbank.</span></div><button class="primary-button" data-page="assistant">Assistent starten →</button></section>
@@ -99,8 +100,8 @@ function renderHome() {
   }).catch(error => { const target = $("#homeArticles"); if (target) target.innerHTML = `<div class="empty-state">${escapeHtml(error.message)}</div>`; });
 }
 async function renderArticles() {
-  const currentPlatform = platforms.find(item => item.id === state.platform) || platforms[0];
-  view.innerHTML = `<h1 class="page-title">${escapeHtml(currentPlatform.label)} – Anleitungen</h1><p class="page-subtitle">Durchsuche passende Schritt-für-Schritt-Anleitungen für diesen Bereich.</p>
+  const currentPlatform = platforms.find(item => item.id === state.platform);
+  view.innerHTML = `<h1 class="page-title">${currentPlatform ? escapeHtml(currentPlatform.label) + " – Anleitungen" : "Alle Anleitungen"}</h1><p class="page-subtitle">${currentPlatform ? "Durchsuche passende Schritt-für-Schritt-Anleitungen für diesen Bereich." : "Durchsuche die gesamte Techora-Wissensdatenbank mit Anleitungen aus allen Bereichen."}</p>
     <div class="toolbar"><input class="field" id="articleQuery" placeholder="Anleitungen durchsuchen …" value="${escapeHtml(state.query)}"><select class="select-field" id="articleCategory" style="max-width:230px"><option>Alle</option>${categories.map(c => `<option ${state.category === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}</select><button class="primary-button" id="articleSearch">Suchen</button></div>
     <div class="article-grid" id="articleResults"><div class="loading-state"><span class="loader"></span>Suche läuft …</div></div>`;
   const run = async () => {
@@ -263,6 +264,8 @@ document.addEventListener("click", event => {
   if (areaSelectButton) { event.preventDefault(); state.category = ""; state.query = ""; setPage("home"); return; }
   const pageButton = event.target.closest("[data-page]");
   if (pageButton) { event.preventDefault(); setPage(pageButton.dataset.page); return; }
+  const allArticlesButton = event.target.closest("[data-all-articles]");
+  if (allArticlesButton) { state.platform = ""; state.category = ""; state.query = ""; setPage("articles"); return; }
   const categoryButton = event.target.closest("[data-category]");
   if (categoryButton) { state.category = categoryButton.dataset.category; state.query = ""; setPage("articles"); return; }
   const platformButton = event.target.closest("[data-platform]");
