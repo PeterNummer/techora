@@ -142,10 +142,12 @@ async function api(request, env) {
     if (path === "/api/articles" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
       const category = (url.searchParams.get("category") || "").trim().slice(0, 60);
-      const platform = (url.searchParams.get("platform") || "smartphone").trim().slice(0, 20);
-      if (!["smartphone", "android", "general", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
-      let sql = "SELECT id,platform,title,slug,summary,category,content,created_at FROM articles WHERE status='published' AND platform=?";
-      const args = [platform];
+      const platformParam = url.searchParams.get("platform");
+      const platform = platformParam === null ? "" : platformParam.trim().slice(0, 20);
+      if (platform && !["smartphone", "android", "general", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
+      let sql = "SELECT id,platform,title,slug,summary,category,content,created_at FROM articles WHERE status='published'";
+      const args = [];
+      if (platform) { sql += " AND platform=?"; args.push(platform); }
       if (category && category !== "Alle") { sql += " AND category=?"; args.push(category); }
       if (q) { sql += " AND (title LIKE ? OR summary LIKE ? OR content LIKE ?)"; args.push(`%${q}%`, `%${q}%`, `%${q}%`); }
       sql += " ORDER BY created_at DESC LIMIT 60";
