@@ -21,14 +21,61 @@ function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 }
 function markdownLite(value = "") {
-  const safe = escapeHtml(value.replace(/\\\\n/g, "\n"));
-  return safe.split(/\n/).map(line => {
-    if (line.startsWith("## ")) return `<h2>${line.slice(3)}</h2>`;
-    if (line.startsWith("- ") || line.startsWith("* ")) return `<li>${line.slice(2)}</li>`;
-    if (/^\d+\. /.test(line)) return `<li>${line.replace(/^\d+\. /, "")}</li>`;
-    if (!line.trim()) return "";
-    return `<p>${line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</p>`;
-  }).join("").replace(/(?:<li>.*?<\/li>\s*)+/gs, block => `<ul>${block}</ul>`);
+  // Unterstützt echte Zeilenumbrüche sowie als Text gespeicherte \n-Sequenzen.
+  // Einzelne maskierte Sternchen werden vor der Markdown-Auswertung zurückgewandelt.
+  const normalized = String(value)
+    .replace(/\r\n?/g, "\n")
+    .replace(/\\+n/g, "\n")
+    .replace(/\\\*/g, "*");
+  const safe = escapeHtml(normalized);
+  const inline = text => text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const lines = safe.split("\n");
+  const output = [];
+  let paragraph = [];
+  let listType = "";
+  let listItems = [];
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      output.push("<p>" + inline(paragraph.join(" ")) + "</p>");
+      paragraph = [];
+    }
+  };
+  const flushList = () => {
+    if (listItems.length) {
+      output.push("<" + listType + ">" + listItems.map(item => "<li>" + inline(item) + "</li>").join("") + "</" + listType + ">");
+      listItems = [];
+      listType = "";
+    }
+  };
+
+  for (const line of lines) {
+    const heading = line.match(/^##\s+(.+)$/);
+    const numbered = line.match(/^\d+\.\s+(.+)$/);
+    const bulleted = line.match(/^[-*]\s+(.+)$/);
+
+    if (!line.trim()) {
+      flushParagraph();
+      flushList();
+    } else if (heading) {
+      flushParagraph();
+      flushList();
+      output.push("<h2>" + inline(heading[1]) + "</h2>");
+    } else if (numbered || bulleted) {
+      flushParagraph();
+      const nextType = numbered ? "ol" : "ul";
+      if (listType && listType !== nextType) flushList();
+      listType = nextType;
+      listItems.push((numbered || bulleted)[1]);
+    } else {
+      flushList();
+      paragraph.push(line);
+    }
+  }
+
+  flushParagraph();
+  flushList();
+  return output.join("");
 }
 async function api(path, options = {}) {
   const response = await fetch(path, {
