@@ -131,6 +131,7 @@ async function api(request, env) {
       const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
       const category = (url.searchParams.get("category") || "").trim().slice(0, 60);
       const platform = (url.searchParams.get("platform") || "android").trim().slice(0, 20);
+      if (!["android", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
       let sql = "SELECT id,platform,title,slug,summary,category,content,created_at FROM articles WHERE status='published' AND platform=?";
       const args = [platform];
       if (category && category !== "Alle") { sql += " AND category=?"; args.push(category); }
@@ -147,13 +148,17 @@ async function api(request, env) {
     }
 
     if (path === "/api/assistant/flows" && method === "GET") {
-      const rows = await env.DB.prepare("SELECT slug,title,description FROM assistant_flows WHERE platform='android' ORDER BY title").all();
+      const platform = (url.searchParams.get("platform") || "android").trim().slice(0, 20);
+      if (!["android", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
+      const rows = await env.DB.prepare("SELECT slug,title,description FROM assistant_flows WHERE platform=? ORDER BY title").bind(platform).all();
       return json({ flows: rows.results || [] });
     }
 
     if (path.startsWith("/api/assistant/flows/") && method === "GET") {
       const slug = decodeURIComponent(path.slice("/api/assistant/flows/".length));
-      const flow = await env.DB.prepare("SELECT slug,title,description,flow_json FROM assistant_flows WHERE slug=? AND platform='android'").bind(slug).first();
+      const platform = (url.searchParams.get("platform") || "android").trim().slice(0, 20);
+      if (!["android", "windows"].includes(platform)) return json({ error: "Unbekanntes Betriebssystem." }, 400);
+      const flow = await env.DB.prepare("SELECT slug,title,description,flow_json FROM assistant_flows WHERE slug=? AND platform=?").bind(slug, platform).first();
       if (!flow) return json({ error: "Assistent nicht gefunden." }, 404);
       let data;
       try { data = JSON.parse(flow.flow_json); } catch { return json({ error: "Dieser Assistent ist momentan nicht verfügbar." }, 500); }
@@ -162,6 +167,8 @@ async function api(request, env) {
 
     if (path === "/api/submissions" && method === "POST") {
       const body = await readBody(request);
+      const platform = String(body.platform || "android").trim();
+      if (!["android", "windows"].includes(platform)) return json({ error: "Bitte wähle ein unterstütztes Betriebssystem." }, 400);
       const title = String(body.title || "").trim();
       const summary = String(body.summary || "").trim();
       const category = String(body.category || "").trim();
@@ -175,8 +182,8 @@ async function api(request, env) {
       if (content.length < 40 || content.length > 20000) return json({ error: "Die Anleitung muss 40 bis 20.000 Zeichen lang sein." }, 400);
       if (!user && (!guestName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail))) return json({ error: "Als Gast benötigen wir deinen Namen und eine gültige E-Mail-Adresse." }, 400);
       await env.DB.prepare(
-        "INSERT INTO submissions (platform,title,summary,category,content,guest_name,guest_email,user_id) VALUES ('android',?,?,?,?,?,?,?)"
-      ).bind(title, summary, category, content, user ? null : guestName, user ? null : guestEmail, user?.id || null).run();
+        "INSERT INTO submissions (platform,title,summary,category,content,guest_name,guest_email,user_id) VALUES (?,?,?,?,?,?,?,?)"
+      ).bind(platform, title, summary, category, content, user ? null : guestName, user ? null : guestEmail, user?.id || null).run();
       return json({ ok: true, message: "Vielen Dank! Deine Anleitung wurde zur Prüfung eingereicht." }, 201);
     }
 
