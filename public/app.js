@@ -256,7 +256,7 @@ function renderSubmit() {
 }
 function renderContact() {
   view.innerHTML = `<h1 class="page-title">Kontakt</h1><p class="page-subtitle">Du hast eine Frage, einen Fehler entdeckt oder möchtest einen Vorschlag machen? Schreib uns eine Nachricht.</p>
-    <form class="form-card" id="contactForm" style="max-width:760px">
+    <form class="form-card" id="contactForm" style="max-width:760px" novalidate>
       <div class="notice">Deine Nachricht wird vertraulich in der Techora-Datenbank gespeichert und ist nur für die Administration sichtbar. Bitte sende keine Passwörter oder vertraulichen Daten.</div>
       <div class="form-grid">
         <div class="form-field"><label for="contactName">Name (optional)</label><input class="field" id="contactName" maxlength="80" value="${escapeHtml(state.user?.username || "")}" placeholder="Dein Name"></div>
@@ -270,6 +270,27 @@ function renderContact() {
     </form>`;
   $("#contactForm").addEventListener("submit", async event => {
     event.preventDefault();
+    const messageField = $("#contactMessage");
+    const messageText = messageField.value.trim();
+    const resultBox = $("#contactResult");
+    resultBox.innerHTML = "";
+    if (messageText.length < 10) {
+      resultBox.innerHTML = '<div class="notice error">Deine Nachricht muss mindestens 10 Zeichen enthalten.</div>';
+      messageField.focus();
+      return;
+    }
+    const subjectField = $("#contactSubject");
+    if (subjectField.value.trim().length < 3) {
+      resultBox.innerHTML = '<div class="notice error">Bitte gib einen Betreff mit mindestens 3 Zeichen ein.</div>';
+      subjectField.focus();
+      return;
+    }
+    const emailField = $("#contactEmail");
+    if (emailField.value.trim() && !emailField.checkValidity()) {
+      resultBox.innerHTML = '<div class="notice error">Bitte gib eine gültige E-Mail-Adresse ein.</div>';
+      emailField.focus();
+      return;
+    }
     const button = event.submitter || $("#contactForm button[type='submit']");
     if (!button) {
       $("#contactResult").innerHTML = '<div class="notice error">Der Senden-Knopf konnte nicht gefunden werden. Bitte lade die Seite neu.</div>';
