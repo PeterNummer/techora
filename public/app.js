@@ -270,7 +270,11 @@ function renderContact() {
     </form>`;
   $("#contactForm").addEventListener("submit", async event => {
     event.preventDefault();
-    const button = event.submitter;
+    const button = event.submitter || $("#contactForm button[type='submit']");
+    if (!button) {
+      $("#contactResult").innerHTML = '<div class="notice error">Der Senden-Knopf konnte nicht gefunden werden. Bitte lade die Seite neu.</div>';
+      return;
+    }
     button.disabled = true;
     button.textContent = "Wird gesendet …";
     try {
